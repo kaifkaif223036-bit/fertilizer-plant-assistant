@@ -46,8 +46,6 @@ if "chat_history" not in st.session_state:
 def load_embeddings():
     return HuggingFaceEmbeddings(model_name="sentence-transformers/all-MiniLM-L6-v2")
 
-embeddings = load_embeddings()
-
 # 4. Data Processing Sidebar
 st.sidebar.header("📁 Operational Data Upload")
 uploaded_file = st.sidebar.file_uploader("Upload Plant Log (CSV or PDF)", type=["csv", "pdf"])
@@ -59,6 +57,7 @@ if uploaded_file and st.sidebar.button("Process & Index Dataset"):
             f.write(uploaded_file.getbuffer())
 
         try:
+            embeddings = load_embeddings()
             if uploaded_file.name.endswith(".csv"):
                 loader = CSVLoader(temp_path)
             else:
