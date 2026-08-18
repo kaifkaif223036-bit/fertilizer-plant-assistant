@@ -17,14 +17,19 @@ st.set_page_config(page_title="AI Virtual Technical Assistant", page_icon="🏭"
 st.title("🏭 AI Virtual Technical Assistant - Plant Operations")
 st.caption("ChE-445: AI in Chemical Engineering | EndTerm Assessment")
 
-# 2. Get API Key from Secrets
-GROQ_API_KEY = st.secrets.get("GROQ_API_KEY", os.environ.get("GROQ_API_KEY", ""))
+# 2. Direct API Key Handling with Fallback
+raw_key = st.secrets.get("GROQ_API_KEY", "")
+if not raw_key:
+    raw_key = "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"
 
-if not GROQ_API_KEY:
-    st.error("⚠️ GROQ_API_KEY Missing! Streamlit App Settings -> Secrets mein GROQ_API_KEY add karein.")
+# Strip unwanted spaces or quotes
+GROQ_API_KEY = str(raw_key).strip().replace('"', '').replace("'", "")
+
+try:
+    client = Groq(api_key=GROQ_API_KEY)
+except Exception as e:
+    st.error(f"Groq API Error: {e}")
     st.stop()
-
-client = Groq(api_key=GROQ_API_KEY)
 
 # Async helper for Edge TTS Audio Generation
 async def generate_speech(text_content):
